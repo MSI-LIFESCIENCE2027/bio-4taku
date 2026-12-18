@@ -1,0 +1,1749 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>双方向4択演習｜大学入試・生物基礎・生物</title>
+  <style>
+    /* ============================================================
+       デザイン設定（クリーンな白×淡いブルーグレー×ブルー／インディゴ）
+       ============================================================ */
+    :root {
+      --bg-start: #f8fafc;
+      --bg-end: #e2e8f0;
+      --surface: #ffffff;
+      --surface-muted: #f1f5f9;
+      --text: #0f172a;
+      --text-secondary: #334155;
+      --text-muted: #64748b;
+      --border: #cbd5e1;
+      --border-light: #e2e8f0;
+
+      /* メインカラー：鮮やかなブルー／インディゴ */
+      --primary: #2563eb;
+      --primary-indigo: #4f46e5;
+      --primary-hover: #1d4ed8;
+      --primary-light: #eff6ff;
+      --primary-border: #93c5fd;
+
+      /* フィードバックカラー：はっきりしたグリーン／レッド */
+      --correct: #16a34a;
+      --correct-bg: #dcfce7;
+      --correct-border: #22c55e;
+
+      --wrong: #dc2626;
+      --wrong-bg: #fee2e2;
+      --wrong-border: #ef4444;
+
+      --radius: 14px;
+      --radius-sm: 10px;
+      --shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 4px 10px -2px rgba(37, 99, 235, 0.05);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic UI", "Yu Gothic", "Meiryo", system-ui, -apple-system, sans-serif;
+      background: linear-gradient(145deg, var(--bg-start) 0%, #eff6ff 55%, var(--bg-end) 100%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 24px 16px 48px;
+      line-height: 1.6;
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 720px;
+    }
+
+    .app-header {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .app-title {
+      margin: 0;
+      font-size: 1.55rem;
+      font-weight: 800;
+      color: var(--text);
+      letter-spacing: 0.02em;
+    }
+
+    .app-subtitle {
+      display: inline-block;
+      margin-top: 6px;
+      padding: 3px 12px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--primary);
+      background: var(--primary-light);
+      border: 1px solid var(--primary-border);
+      border-radius: 999px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius);
+      padding: 28px 24px;
+      box-shadow: var(--shadow);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* ============================================================
+       設定画面
+       ============================================================ */
+    .option-group {
+      margin-bottom: 24px;
+    }
+
+    .section-label {
+      display: block;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      margin-bottom: 10px;
+    }
+
+    .set-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .set-card {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      text-align: left;
+      padding: 14px 16px;
+      background: var(--surface);
+      border: 2px solid var(--border-light);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      font-family: inherit;
+    }
+
+    .set-card:hover {
+      border-color: var(--primary-border);
+      background: #f8fafc;
+    }
+
+    .set-card.selected {
+      border-color: var(--primary);
+      background: var(--primary-light);
+    }
+
+    .set-card-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .set-card-meta {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .set-radio {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: 2px solid var(--border);
+      position: relative;
+      flex-shrink: 0;
+      margin-left: 12px;
+      background: #fff;
+    }
+
+    .set-card.selected .set-radio {
+      border-color: var(--primary);
+    }
+
+    .set-card.selected .set-radio::after {
+      content: "";
+      position: absolute;
+      inset: 3px;
+      border-radius: 50%;
+      background: var(--primary);
+    }
+
+    .segment-control {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .seg-btn {
+      padding: 11px 8px;
+      background: var(--surface);
+      border: 2px solid var(--border-light);
+      border-radius: var(--radius-sm);
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-align: center;
+    }
+
+    .seg-btn small {
+      display: block;
+      font-size: 0.72rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .seg-btn:hover {
+      border-color: var(--primary-border);
+      background: #f8fafc;
+    }
+
+    .seg-btn.selected {
+      border-color: var(--primary);
+      background: var(--primary-light);
+      color: var(--primary);
+    }
+
+    .seg-btn.selected small {
+      color: var(--primary-indigo);
+    }
+
+    /* ============================================================
+       ボタン共通
+       ============================================================ */
+    .btn {
+      width: 100%;
+      padding: 14px 18px;
+      border: none;
+      border-radius: var(--radius-sm);
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-indigo) 100%);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.28);
+    }
+
+    .btn-primary:hover {
+      background: linear-gradient(135deg, #1d4ed8 0%, #4338ca 100%);
+      transform: translateY(-1px);
+    }
+
+    .btn-primary:active {
+      transform: translateY(0);
+    }
+
+    .btn-outline {
+      background: #ffffff;
+      color: var(--primary);
+      border: 2px solid var(--primary);
+    }
+
+    .btn-outline:hover {
+      background: var(--primary-light);
+    }
+
+    .btn-secondary {
+      background: var(--surface-muted);
+      color: var(--text-secondary);
+      border: 1px solid var(--border);
+    }
+
+    .btn-secondary:hover {
+      background: #e2e8f0;
+    }
+
+    /* ============================================================
+       演習画面
+       ============================================================ */
+    .drill-topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      margin-bottom: 8px;
+    }
+
+    .progress-bar-track {
+      width: 100%;
+      height: 8px;
+      background: var(--surface-muted);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 18px;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--primary) 0%, var(--primary-indigo) 100%);
+      transition: width 0.25s ease;
+    }
+
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .direction-badge {
+      display: inline-block;
+      padding: 4px 10px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--primary-indigo);
+      background: #eef2ff;
+      border: 1px solid #c7d2fe;
+      border-radius: 999px;
+    }
+
+    .key-hint {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .question-prompt {
+      margin: 0 0 12px;
+      font-size: 0.96rem;
+      color: var(--text-secondary);
+      font-weight: 600;
+    }
+
+    .question-target {
+      font-size: 1.75rem;
+      font-weight: 800;
+      color: var(--text);
+      text-align: center;
+      padding: 20px 16px;
+      margin-bottom: 22px;
+      background: #f8fafc;
+      border: 2px solid var(--border-light);
+      border-radius: var(--radius-sm);
+      letter-spacing: 0.03em;
+    }
+
+    .choices-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .choice-btn {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      padding: 14px 14px;
+      background: #ffffff;
+      border: 2px solid var(--border-light);
+      border-radius: var(--radius-sm);
+      font-family: inherit;
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--text);
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.12s ease;
+    }
+
+    .choice-btn:hover:not(:disabled) {
+      border-color: var(--primary);
+      background: var(--primary-light);
+    }
+
+    .choice-btn:disabled {
+      cursor: default;
+    }
+
+    .choice-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 26px;
+      height: 26px;
+      border-radius: 6px;
+      background: var(--surface-muted);
+      color: var(--text-secondary);
+      font-size: 0.82rem;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .choice-text {
+      flex: 1;
+      line-height: 1.35;
+    }
+
+    .choice-mark {
+      font-size: 1.15rem;
+      font-weight: 900;
+      flex-shrink: 0;
+    }
+
+    .choice-btn.correct {
+      background: var(--correct-bg);
+      border-color: var(--correct-border);
+      color: #14532d;
+    }
+
+    .choice-btn.correct .choice-num {
+      background: var(--correct);
+      color: #ffffff;
+    }
+
+    .choice-btn.correct .choice-mark {
+      color: var(--correct);
+    }
+
+    .choice-btn.wrong {
+      background: var(--wrong-bg);
+      border-color: var(--wrong-border);
+      color: #7f1d1d;
+    }
+
+    .choice-btn.wrong .choice-num {
+      background: var(--wrong);
+      color: #ffffff;
+    }
+
+    .choice-btn.wrong .choice-mark {
+      color: var(--wrong);
+    }
+
+    .choice-btn.dimmed {
+      opacity: 0.52;
+    }
+
+    /* 解答フィードバック */
+    .feedback-box {
+      margin-top: 20px;
+      padding: 16px 18px;
+      border-radius: var(--radius-sm);
+      border: 2px solid var(--border-light);
+    }
+
+    .feedback-box.is-correct {
+      background: var(--correct-bg);
+      border-color: var(--correct-border);
+    }
+
+    .feedback-box.is-wrong {
+      background: var(--wrong-bg);
+      border-color: var(--wrong-border);
+    }
+
+    .feedback-title {
+      margin: 0 0 6px;
+      font-size: 1.1rem;
+      font-weight: 800;
+    }
+
+    .feedback-box.is-correct .feedback-title {
+      color: var(--correct);
+    }
+
+    .feedback-box.is-wrong .feedback-title {
+      color: var(--wrong);
+    }
+
+    .feedback-detail {
+      margin: 0 0 6px;
+      font-size: 0.96rem;
+      color: var(--text);
+    }
+
+    .feedback-related {
+      margin: 0;
+      font-size: 0.86rem;
+      color: var(--text-secondary);
+      padding-top: 8px;
+      border-top: 1px dashed rgba(15, 23, 42, 0.15);
+    }
+
+    .feedback-actions {
+      margin-top: 14px;
+    }
+
+    .footer-link-wrap {
+      text-align: center;
+      margin-top: 14px;
+    }
+
+    .text-link-btn {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 600;
+      text-decoration: underline;
+      cursor: pointer;
+      padding: 6px 10px;
+    }
+
+    .text-link-btn:hover {
+      color: var(--text);
+    }
+
+    /* ============================================================
+       結果画面
+       ============================================================ */
+    .result-summary {
+      text-align: center;
+      padding: 18px 14px 22px;
+      margin-bottom: 20px;
+      background: #f8fafc;
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-sm);
+    }
+
+    .result-set-title {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+
+    .metric-rate span {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .metric-rate strong {
+      font-size: 2.8rem;
+      font-weight: 900;
+      color: var(--primary);
+      line-height: 1.15;
+    }
+
+    .result-score-text {
+      margin: 6px 0 0;
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    .result-actions {
+      display: grid;
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+
+    .summary-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .summary-heading {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .filter-tabs {
+      display: inline-flex;
+      background: var(--surface-muted);
+      padding: 3px;
+      border-radius: 8px;
+      gap: 3px;
+    }
+
+    .filter-tab {
+      padding: 5px 12px;
+      border: none;
+      border-radius: 6px;
+      background: transparent;
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      cursor: pointer;
+    }
+
+    .filter-tab.active {
+      background: #ffffff;
+      color: var(--primary);
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.1);
+    }
+
+    .summary-list {
+      display: grid;
+      gap: 8px;
+    }
+
+    .summary-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-light);
+      background: #ffffff;
+    }
+
+    .summary-item.is-correct {
+      border-left: 4px solid var(--correct);
+    }
+
+    .summary-item.is-wrong {
+      border-left: 4px solid var(--wrong);
+      background: #fef2f2;
+    }
+
+    .summary-mark {
+      font-size: 1.15rem;
+      font-weight: 900;
+      line-height: 1.3;
+      flex-shrink: 0;
+    }
+
+    .summary-item.is-correct .summary-mark {
+      color: var(--correct);
+    }
+
+    .summary-item.is-wrong .summary-mark {
+      color: var(--wrong);
+    }
+
+    .summary-q {
+      font-size: 0.96rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .summary-meta {
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-left: 6px;
+    }
+
+    .summary-ans {
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .summary-user-wrong {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--wrong);
+      margin-top: 2px;
+    }
+
+    .summary-related {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    /* ============================================================
+       間違えた問題集カード・管理画面
+       ============================================================ */
+    .notebook-card {
+      margin-bottom: 22px;
+      padding: 16px 18px;
+      background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+      border: 2px solid #fcd34d;
+      border-radius: var(--radius-sm);
+    }
+
+    .notebook-card.is-empty {
+      background: #f8fafc;
+      border-color: var(--border-light);
+    }
+
+    .notebook-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .notebook-title {
+      font-size: 1rem;
+      font-weight: 800;
+      color: #92400e;
+    }
+
+    .notebook-card.is-empty .notebook-title {
+      color: var(--text-secondary);
+    }
+
+    .notebook-count-badge {
+      display: inline-block;
+      padding: 2px 10px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: #b45309;
+      background: #ffffff;
+      border: 1px solid #f59e0b;
+      border-radius: 999px;
+    }
+
+    .notebook-card.is-empty .notebook-count-badge {
+      color: var(--text-muted);
+      border-color: var(--border);
+    }
+
+    .notebook-toggle-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #78350f;
+      margin-bottom: 12px;
+      cursor: pointer;
+    }
+
+    .notebook-card.is-empty .notebook-toggle-row {
+      color: var(--text-muted);
+    }
+
+    .notebook-toggle-row input {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .notebook-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .notebook-actions .btn {
+      padding: 10px 12px;
+      font-size: 0.9rem;
+    }
+
+    .notebook-manage-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .notebook-manage-title {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .notebook-list {
+      display: grid;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .notebook-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 12px 14px;
+      background: #ffffff;
+      border: 1px solid var(--border-light);
+      border-left: 4px solid #f59e0b;
+      border-radius: var(--radius-sm);
+    }
+
+    .notebook-item-body {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .notebook-item-unit {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--primary-indigo);
+      background: #eef2ff;
+      padding: 1px 7px;
+      border-radius: 4px;
+      margin-right: 6px;
+    }
+
+    .notebook-item-q {
+      font-size: 0.98rem;
+      font-weight: 800;
+      color: var(--text);
+      margin-top: 4px;
+    }
+
+    .notebook-item-a {
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .btn-delete-item {
+      flex-shrink: 0;
+      padding: 6px 10px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--wrong);
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      border-radius: 6px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .btn-delete-item:hover {
+      background: var(--wrong-bg);
+    }
+
+    .btn-danger-outline {
+      background: #ffffff;
+      color: var(--wrong);
+      border: 1px solid #fca5a5;
+      padding: 8px 12px;
+      font-size: 0.84rem;
+      border-radius: 8px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .btn-danger-outline:hover {
+      background: var(--wrong-bg);
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    /* スマホ対応 */
+    @media (max-width: 560px) {
+      .card {
+        padding: 20px 16px;
+      }
+
+      .choices-grid,
+      .notebook-actions {
+        grid-template-columns: 1fr;
+      }
+
+      .question-target {
+        font-size: 1.45rem;
+        padding: 16px 12px;
+      }
+
+      .key-hint {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <header class="app-header">
+      <h1 class="app-title" id="headerTitle">双方向4択演習</h1>
+    </header>
+
+    <!-- ① 設定画面 -->
+    <main id="setupScreen" class="card">
+      <!-- 間違えた問題集カード -->
+      <section id="notebookCard" class="notebook-card is-empty">
+        <div class="notebook-header">
+          <div class="notebook-title">間違えた問題集</div>
+          <span class="notebook-count-badge" id="notebookCountBadge">0問</span>
+        </div>
+        <label class="notebook-toggle-row">
+          <input type="checkbox" id="autoRemoveToggle" checked />
+          <span>正解したら問題集から自動で外す</span>
+        </label>
+        <div class="notebook-actions">
+          <button type="button" id="startNotebookBtn" class="btn btn-primary" disabled>問題集で演習する</button>
+          <button type="button" id="manageNotebookBtn" class="btn btn-outline">一覧を見る / 管理</button>
+        </div>
+      </section>
+
+      <div class="option-group">
+        <span class="section-label">1. 演習単元を選択</span>
+        <div id="setList" class="set-list"></div>
+      </div>
+
+      <div class="option-group">
+        <span class="section-label">2. 出題方向を選択</span>
+        <div class="segment-control" id="directionControl">
+          <button type="button" class="seg-btn selected" data-value="forward">
+            順方向
+            <small id="forwardHint">グループ → 項目</small>
+          </button>
+          <button type="button" class="seg-btn" data-value="reverse">
+            逆方向
+            <small id="reverseHint">項目 → グループ</small>
+          </button>
+          <button type="button" class="seg-btn" data-value="mix">
+            ミックス
+            <small>順・逆ランダム</small>
+          </button>
+        </div>
+      </div>
+
+      <div class="option-group">
+        <span class="section-label">3. 出題数を選択</span>
+        <div class="segment-control" id="countControl">
+          <button type="button" class="seg-btn selected" data-value="10">10問<small>標準</small></button>
+          <button type="button" class="seg-btn" data-value="20">20問<small>徹底</small></button>
+          <button type="button" class="seg-btn" data-value="all">全問<small id="allCountHint">全項目</small></button>
+        </div>
+      </div>
+
+      <button type="button" id="startBtn" class="btn btn-primary">演習開始</button>
+    </main>
+
+    <!-- ② 演習画面 -->
+    <main id="drillScreen" class="card hidden">
+      <div class="drill-topbar">
+        <span id="progressText">問題 1 / 10</span>
+        <span id="scoreText">正答 0</span>
+      </div>
+      <div class="progress-bar-track">
+        <div class="progress-bar-fill" id="progressFill"></div>
+      </div>
+
+      <div class="meta-row">
+        <span class="direction-badge" id="directionBadge">順方向</span>
+        <span class="key-hint">キーボード操作：[1]〜[4] 解答 ／ [Enter] 次へ</span>
+      </div>
+
+      <p class="question-prompt" id="questionPrompt">次のグループに属するものを1つ選べ。</p>
+      <div class="question-target" id="questionTarget"></div>
+
+      <div class="choices-grid" id="choicesGrid"></div>
+
+      <div id="feedbackBox" class="feedback-box hidden">
+        <p class="feedback-title" id="feedbackTitle"></p>
+        <p class="feedback-detail" id="feedbackDetail"></p>
+        <p class="feedback-related hidden" id="feedbackRelated"></p>
+        <div class="feedback-actions">
+          <button type="button" id="nextBtn" class="btn btn-primary">次の問題へ</button>
+        </div>
+      </div>
+    </main>
+
+    <div id="drillFooter" class="footer-link-wrap hidden">
+      <button type="button" id="abortBtn" class="text-link-btn">演習を中断して設定画面へ戻る</button>
+    </div>
+
+    <!-- ③ 結果画面 -->
+    <main id="resultScreen" class="card hidden">
+      <div class="result-summary">
+        <div class="result-set-title" id="resultSetTitle"></div>
+        <div class="metric-rate">
+          <span>正答率</span>
+          <strong id="resultRate">0%</strong>
+        </div>
+        <p class="result-score-text" id="resultScoreText">0 / 0 問正答</p>
+      </div>
+
+      <div class="result-actions">
+        <button type="button" id="retryWrongBtn" class="btn btn-primary hidden">誤答のみ再演習</button>
+        <button type="button" id="retryAllBtn" class="btn btn-outline">同じ条件でもう一度演習する</button>
+        <button type="button" id="backToSetupBtn" class="btn btn-secondary">設定画面へ戻る</button>
+      </div>
+
+      <section>
+        <div class="summary-header">
+          <h2 class="summary-heading">解答一覧</h2>
+          <div class="filter-tabs" id="filterTabs">
+            <button type="button" class="filter-tab active" data-filter="all">すべて</button>
+            <button type="button" class="filter-tab" data-filter="wrong">誤答のみ</button>
+          </div>
+        </div>
+        <div id="summaryList" class="summary-list"></div>
+      </section>
+    </main>
+
+    <!-- ④ 間違えた問題集 管理画面 -->
+    <main id="notebookScreen" class="card hidden">
+      <div class="notebook-manage-header">
+        <h2 class="notebook-manage-title" id="notebookManageTitle">間違えた問題集（0問）</h2>
+        <button type="button" id="clearNotebookBtn" class="btn-danger-outline">全件クリア</button>
+      </div>
+      <div id="notebookList" class="notebook-list"></div>
+      <div class="result-actions" style="margin-bottom:0;">
+        <button type="button" id="startNotebookFromManageBtn" class="btn btn-primary">この問題集で演習する</button>
+        <button type="button" id="backFromNotebookBtn" class="btn btn-secondary">設定画面へ戻る</button>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    /**
+     * =========================================================================
+     * 【汎用テンプレート設定：DRILL_SETS】
+     * この配列を編集・追加するだけで、他の単元や教科にもそのまま応用できます。
+     *
+     * 各プロパティの説明：
+     * - id            : 単元を識別する一意の文字列（英数字）
+     * - title         : 画面に表示する単元名
+     * - groupLabel    : グループ側の呼称（例：「バイオーム」「発生原基」）
+     * - itemLabel     : 項目側の呼称（例：「構成植物」「分化する器官・組織」）
+     * - forwardPrompt : 順方向（グループ → 項目）の問題文
+     * - reversePrompt : 逆方向（項目 → グループ）の問題文
+     * - groups        : グループ名（name）と属する項目配列（items）のリスト
+     *   ※4択を自動生成するため、各セットに4グループ以上あることを推奨します。
+     * =========================================================================
+     */
+    const DRILL_SETS = [
+      {
+        id: "biome",
+        title: "バイオーム",
+        groupLabel: "バイオーム",
+        itemLabel: "構成植物",
+        forwardPrompt: "次のバイオームの構成植物として適切なものを1つ選べ。",
+        reversePrompt: "次の構成植物が属するバイオームとして適切なものを1つ選べ。",
+        groups: [
+          { name: "熱帯多雨林", items: ["ヒルギ", "ガジュマル", "ヘゴ", "アコウ", "フタバガキ"] },
+          { name: "亜熱帯多雨林", items: ["ヒルギ", "ガジュマル", "ヘゴ", "アコウ"] },
+          { name: "照葉樹林", items: ["スダジイ", "アラカシ", "クスノキ", "タブノキ"] },
+          { name: "夏緑樹林", items: ["ブナ", "ミズナラ"] },
+          { name: "針葉樹林", items: ["エゾマツ", "トドマツ", "トウヒ", "シラビソ", "コメツガ"] },
+          { name: "雨緑樹林", items: ["チーク", "コクタン"] },
+          { name: "硬葉樹林", items: ["オリーブ", "コルクガシ", "ゲッケイジュ", "ユーカリ"] }
+        ]
+      },
+      {
+        id: "development",
+        title: "発生原基",
+        groupLabel: "発生原基",
+        itemLabel: "分化する器官・組織",
+        forwardPrompt: "次の発生原基から分化する器官・組織を1つ選べ。",
+        reversePrompt: "次の器官・組織の発生原基として適切なものを1つ選べ。",
+        groups: [
+          { name: "表皮", items: ["皮膚の表皮", "眼の水晶体", "角膜", "鼻や口の上皮", "分泌腺", "毛", "爪", "内耳", "下垂体前葉", "肛門"] },
+          { name: "神経堤細胞（神経管の背側）", items: ["感覚神経", "色素細胞", "自律神経の節後神経", "副腎髄質"] },
+          { name: "神経管", items: ["網膜", "脳", "脊髄", "自律神経の節前神経", "運動神経", "下垂体後葉"] },
+          { name: "脊索", items: ["消失"] },
+          { name: "体節", items: ["脊椎骨", "骨格筋", "皮膚の真皮"] },
+          { name: "腎節", items: ["腎臓", "輸尿管", "生殖腺", "輸精管"] },
+          { name: "側板", items: ["心臓", "血管", "血球", "平滑筋（内臓筋）", "腸間膜", "腹膜"] },
+          { name: "内胚葉", items: ["食道", "胃", "肝臓", "すい臓", "気管", "肺", "小腸", "ぼうこう", "甲状腺", "えら", "中耳", "消化管上皮"] }
+        ]
+      },
+      {
+        id: "photoperiodism",
+        title: "光周性",
+        groupLabel: "光周性",
+        itemLabel: "植物名",
+        forwardPrompt: "次の光周性に属する植物を1つ選べ。",
+        reversePrompt: "次の植物の光周性として適切なものを1つ選べ。",
+        groups: [
+          { name: "長日植物", items: ["アブラナ", "ホウレンソウ", "カーネーション", "アヤメ"] },
+          { name: "短日植物", items: ["キク", "アサガオ", "ダイズ", "イネ", "オナモミ"] },
+          { name: "中性植物", items: ["トマト", "ナス", "キュウリ", "セイヨウタンポポ", "トウモロコシ", "エンドウ"] }
+        ]
+      },
+      {
+        id: "three-domains",
+        title: "三ドメイン",
+        groupLabel: "ドメイン",
+        itemLabel: "代表的な生物",
+        forwardPrompt: "次のドメインに属する代表的な生物を1つ選べ。",
+        reversePrompt: "次の生物が属するドメインとして適切なものを1つ選べ。",
+        groups: [
+          { name: "真核生物", items: ["ゾウリムシ", "アメーバ", "酵母", "ユーグレナ"] },
+          { name: "細菌", items: ["大腸菌", "乳酸菌", "ネンジュモ", "ユレモ", "根粒菌", "硝酸菌"] },
+          { name: "古細菌", items: ["メタン菌", "高度好塩菌", "超好熱菌"] }
+        ]
+      }
+      // ▼ 単元を追加する場合は、ここに { id: "...", title: "...", ... } を追記してください
+    ];
+
+    /* ============================================================
+       間違えた問題集（localStorage）管理
+       ============================================================ */
+    const STORAGE_KEY = "bio_drill_wrong_notebook_v1";
+
+    function loadNotebook() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return [];
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveNotebook(list) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+      } catch (e) {
+        // 保存容量超過などのエラーは無視して演習を継続
+      }
+    }
+
+    function makeQuestionKey(setId, direction, target, correctAnswer) {
+      return `${setId}::${direction}::${target}::${correctAnswer}`;
+    }
+
+    function addWrongToNotebook(q, setId, setTitle) {
+      const list = loadNotebook();
+      const key = makeQuestionKey(setId, q.direction, q.target, q.correctAnswer);
+      if (list.some(item => item.key === key)) return;
+
+      list.push({
+        key,
+        setId,
+        setTitle,
+        direction: q.direction,
+        prompt: q.prompt,
+        target: q.target,
+        correctAnswer: q.correctAnswer,
+        allCorrectGroups: q.allCorrectGroups || [q.correctAnswer],
+        choices: q.choices,
+        groupName: q.groupName,
+        relatedItems: q.relatedItems || [],
+        savedAt: Date.now()
+      });
+      saveNotebook(list);
+      updateNotebookCard();
+    }
+
+    function removeFromNotebook(key) {
+      const list = loadNotebook().filter(item => item.key !== key);
+      saveNotebook(list);
+      updateNotebookCard();
+    }
+
+    /* ============================================================
+       演習エンジン本体（通常は編集不要）
+       ============================================================ */
+    const state = {
+      selectedSetId: DRILL_SETS[0].id,
+      direction: "forward",  // "forward" | "reverse" | "mix"
+      countMode: "10",       // "10" | "20" | "all"
+      activeSet: DRILL_SETS[0],
+      isNotebookMode: false,
+      questions: [],
+      currentIndex: 0,
+      score: 0,
+      answered: false,
+      records: [],           // { question, userAnswer, isCorrect }
+      summaryFilter: "all"   // "all" | "wrong"
+    };
+
+    const els = {
+      headerTitle: document.getElementById("headerTitle"),
+      setupScreen: document.getElementById("setupScreen"),
+      drillScreen: document.getElementById("drillScreen"),
+      drillFooter: document.getElementById("drillFooter"),
+      resultScreen: document.getElementById("resultScreen"),
+      notebookScreen: document.getElementById("notebookScreen"),
+
+      notebookCard: document.getElementById("notebookCard"),
+      notebookCountBadge: document.getElementById("notebookCountBadge"),
+      autoRemoveToggle: document.getElementById("autoRemoveToggle"),
+      startNotebookBtn: document.getElementById("startNotebookBtn"),
+      manageNotebookBtn: document.getElementById("manageNotebookBtn"),
+      notebookManageTitle: document.getElementById("notebookManageTitle"),
+      clearNotebookBtn: document.getElementById("clearNotebookBtn"),
+      notebookList: document.getElementById("notebookList"),
+      startNotebookFromManageBtn: document.getElementById("startNotebookFromManageBtn"),
+      backFromNotebookBtn: document.getElementById("backFromNotebookBtn"),
+
+      setList: document.getElementById("setList"),
+      forwardHint: document.getElementById("forwardHint"),
+      reverseHint: document.getElementById("reverseHint"),
+      allCountHint: document.getElementById("allCountHint"),
+      directionControl: document.getElementById("directionControl"),
+      countControl: document.getElementById("countControl"),
+      startBtn: document.getElementById("startBtn"),
+
+      progressText: document.getElementById("progressText"),
+      scoreText: document.getElementById("scoreText"),
+      progressFill: document.getElementById("progressFill"),
+      directionBadge: document.getElementById("directionBadge"),
+      questionPrompt: document.getElementById("questionPrompt"),
+      questionTarget: document.getElementById("questionTarget"),
+      choicesGrid: document.getElementById("choicesGrid"),
+
+      feedbackBox: document.getElementById("feedbackBox"),
+      feedbackTitle: document.getElementById("feedbackTitle"),
+      feedbackDetail: document.getElementById("feedbackDetail"),
+      feedbackRelated: document.getElementById("feedbackRelated"),
+      nextBtn: document.getElementById("nextBtn"),
+      abortBtn: document.getElementById("abortBtn"),
+
+      resultSetTitle: document.getElementById("resultSetTitle"),
+      resultRate: document.getElementById("resultRate"),
+      resultScoreText: document.getElementById("resultScoreText"),
+      retryWrongBtn: document.getElementById("retryWrongBtn"),
+      retryAllBtn: document.getElementById("retryAllBtn"),
+      backToSetupBtn: document.getElementById("backToSetupBtn"),
+      filterTabs: document.getElementById("filterTabs"),
+      summaryList: document.getElementById("summaryList")
+    };
+
+    // Fisher-Yates シャッフル
+    function shuffle(array) {
+      const arr = array.slice();
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    function getSelectedSet() {
+      return DRILL_SETS.find(s => s.id === state.selectedSetId) || DRILL_SETS[0];
+    }
+
+    function getTotalItemCount(set) {
+      return set.groups.reduce((sum, g) => sum + g.items.length, 0);
+    }
+
+    function showScreen(name) {
+      els.setupScreen.classList.toggle("hidden", name !== "setup");
+      els.drillScreen.classList.toggle("hidden", name !== "drill");
+      els.drillFooter.classList.toggle("hidden", name !== "drill");
+      els.resultScreen.classList.toggle("hidden", name !== "result");
+      els.notebookScreen.classList.toggle("hidden", name !== "notebook");
+    }
+
+    function updateNotebookCard() {
+      const list = loadNotebook();
+      const count = list.length;
+      els.notebookCountBadge.textContent = `${count}問`;
+      els.notebookCard.classList.toggle("is-empty", count === 0);
+      els.startNotebookBtn.disabled = count === 0;
+      els.startNotebookFromManageBtn.disabled = count === 0;
+      els.clearNotebookBtn.disabled = count === 0;
+    }
+
+    function renderNotebookManage() {
+      const list = loadNotebook();
+      els.notebookManageTitle.textContent = `間違えた問題集（${list.length}問）`;
+      els.notebookList.innerHTML = "";
+
+      if (list.length === 0) {
+        const empty = document.createElement("div");
+        empty.style.cssText = "padding:24px; text-align:center; color:#64748b; font-size:0.92rem; border:1px dashed #cbd5e1; border-radius:10px; background:#f8fafc;";
+        empty.textContent = "現在、保存されている誤答はありません。演習で間違えると自動でここに追加されます。";
+        els.notebookList.appendChild(empty);
+        updateNotebookCard();
+        return;
+      }
+
+      list.forEach(item => {
+        const row = document.createElement("div");
+        row.className = "notebook-item";
+        const displayAnswer = (item.direction === "reverse" && item.allCorrectGroups && item.allCorrectGroups.length > 1)
+          ? item.allCorrectGroups.join("／")
+          : item.correctAnswer;
+        const dirText = item.direction === "forward" ? "順方向" : "逆方向";
+
+        row.innerHTML = `
+          <div class="notebook-item-body">
+            <div>
+              <span class="notebook-item-unit">${item.setTitle}</span>
+              <span class="summary-meta">[${dirText}]</span>
+            </div>
+            <div class="notebook-item-q">${item.target}</div>
+            <div class="notebook-item-a">正解：<strong>${displayAnswer}</strong></div>
+          </div>
+          <button type="button" class="btn-delete-item">削除</button>
+        `;
+        row.querySelector(".btn-delete-item").addEventListener("click", () => {
+          removeFromNotebook(item.key);
+          renderNotebookManage();
+        });
+        els.notebookList.appendChild(row);
+      });
+
+      updateNotebookCard();
+    }
+
+    function startNotebookDrill() {
+      const list = loadNotebook();
+      if (list.length === 0) return;
+
+      state.isNotebookMode = true;
+      els.headerTitle.textContent = "双方向4択演習";
+      state.questions = shuffle(list).map(item => ({
+        ...item,
+        choices: shuffle(item.choices)
+      }));
+      state.currentIndex = 0;
+      state.score = 0;
+      state.answered = false;
+      state.records = [];
+
+      showScreen("drill");
+      renderQuestion();
+    }
+
+    function renderSetList() {
+      els.setList.innerHTML = "";
+      DRILL_SETS.forEach(set => {
+        const totalItems = getTotalItemCount(set);
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "set-card" + (set.id === state.selectedSetId ? " selected" : "");
+        btn.innerHTML = `
+          <div>
+            <div class="set-card-title">${set.title}</div>
+            <div class="set-card-meta">${set.groups.length}グループ ／ ${totalItems}項目</div>
+          </div>
+          <div class="set-radio"></div>
+        `;
+        btn.addEventListener("click", () => {
+          state.selectedSetId = set.id;
+          renderSetList();
+          updateHints();
+        });
+        els.setList.appendChild(btn);
+      });
+      updateHints();
+    }
+
+    function updateHints() {
+      const set = getSelectedSet();
+      els.forwardHint.textContent = `${set.groupLabel} → ${set.itemLabel}`;
+      els.reverseHint.textContent = `${set.itemLabel} → ${set.groupLabel}`;
+      els.allCountHint.textContent = `全${getTotalItemCount(set)}問`;
+    }
+
+    function bindSegmentControl(container, onSelect) {
+      const buttons = container.querySelectorAll(".seg-btn");
+      buttons.forEach(btn => {
+        btn.addEventListener("click", () => {
+          buttons.forEach(b => b.classList.remove("selected"));
+          btn.classList.add("selected");
+          onSelect(btn.dataset.value);
+        });
+      });
+    }
+
+    /**
+     * 1問分のデータと4択を一度だけ生成・シャッフルする
+     * - 順方向：正答は対象グループから1つ、誤答は対象グループの項目以外から3つ抽出
+     * - 逆方向：その項目を含むすべてのグループを正解グループ集合とみなし、
+     *           ダミーはその項目を含まないグループのみから3つ抽出する
+     */
+    function buildQuestion(set, groupIndex, itemText, direction) {
+      const targetGroup = set.groups[groupIndex];
+      const otherGroups = set.groups.filter((_, idx) => idx !== groupIndex);
+
+      if (direction === "forward") {
+        const distractorPool = [];
+        otherGroups.forEach(g => {
+          g.items.forEach(it => {
+            if (!targetGroup.items.includes(it) && !distractorPool.includes(it)) {
+              distractorPool.push(it);
+            }
+          });
+        });
+        const distractors = shuffle(distractorPool).slice(0, 3);
+        const choices = shuffle([itemText, ...distractors]);
+
+        return {
+          direction: "forward",
+          prompt: set.forwardPrompt,
+          target: targetGroup.name,
+          correctAnswer: itemText,
+          allCorrectGroups: [targetGroup.name],
+          choices,
+          groupName: targetGroup.name,
+          relatedItems: targetGroup.items.filter(it => it !== itemText)
+        };
+      } else {
+        // この項目を含むすべてのグループを正解集合として取得
+        const matchingGroups = set.groups.filter(g => g.items.includes(itemText));
+        const matchingGroupNames = matchingGroups.map(g => g.name);
+        // ダミーは「この項目を含まないグループ」のみから抽出（4グループ未満の場合は全件で3択以下を安全に生成）
+        const nonMatchingGroupNames = set.groups
+          .filter(g => !g.items.includes(itemText))
+          .map(g => g.name);
+
+        const maxDistractors = Math.min(3, nonMatchingGroupNames.length);
+        const distractors = shuffle(nonMatchingGroupNames).slice(0, maxDistractors);
+        const choices = shuffle([targetGroup.name, ...distractors]);
+
+        return {
+          direction: "reverse",
+          prompt: set.reversePrompt,
+          target: itemText,
+          correctAnswer: targetGroup.name,
+          allCorrectGroups: matchingGroupNames,
+          choices,
+          groupName: matchingGroupNames.join("／"),
+          relatedItems: targetGroup.items.filter(it => it !== itemText)
+        };
+      }
+    }
+
+    function generateQuestions(set, direction, countMode) {
+      const entries = [];
+      const seenItems = new Set();
+
+      set.groups.forEach((group, groupIndex) => {
+        group.items.forEach(itemText => {
+          // 逆方向のみの出題時は、複数グループにまたがる重複項目を1回にまとめる
+          if (direction === "reverse") {
+            if (seenItems.has(itemText)) return;
+            seenItems.add(itemText);
+          }
+          entries.push({ groupIndex, itemText });
+        });
+      });
+
+      const targetCount = countMode === "all"
+        ? entries.length
+        : Math.min(parseInt(countMode, 10), entries.length);
+
+      const selected = shuffle(entries).slice(0, targetCount);
+
+      // ミックスモード時に逆方向が選ばれた場合も、同じ項目の重複出題を防ぐ
+      const usedReverseItems = new Set();
+
+      return selected.map(entry => {
+        let dir = direction;
+        if (direction === "mix") {
+          dir = Math.random() < 0.5 ? "forward" : "reverse";
+          if (dir === "reverse" && usedReverseItems.has(entry.itemText)) {
+            dir = "forward";
+          }
+        }
+        if (dir === "reverse") {
+          usedReverseItems.add(entry.itemText);
+        }
+        return buildQuestion(set, entry.groupIndex, entry.itemText, dir);
+      });
+    }
+
+    function startDrill(customQuestions = null, keepNotebookMode = false) {
+      state.isNotebookMode = keepNotebookMode;
+      state.activeSet = getSelectedSet();
+      els.headerTitle.textContent = "双方向4択演習";
+
+      if (customQuestions) {
+        // 誤答再演習：問題順・選択肢順を再シャッフル
+        state.questions = shuffle(customQuestions).map(q => ({
+          ...q,
+          choices: shuffle(q.choices)
+        }));
+      } else {
+        state.questions = generateQuestions(state.activeSet, state.direction, state.countMode);
+      }
+
+      state.currentIndex = 0;
+      state.score = 0;
+      state.answered = false;
+      state.records = [];
+
+      showScreen("drill");
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      const q = state.questions[state.currentIndex];
+      const total = state.questions.length;
+      state.answered = false;
+
+      els.progressText.textContent = `問題 ${state.currentIndex + 1} / ${total}`;
+      els.scoreText.textContent = `正答 ${state.score}`;
+      els.progressFill.style.width = `${(state.currentIndex / total) * 100}%`;
+
+      if (state.isNotebookMode) {
+        els.directionBadge.textContent = `${q.setTitle}｜${q.direction === "forward" ? "順方向" : "逆方向"}`;
+      } else {
+        els.directionBadge.textContent = q.direction === "forward"
+          ? `順方向：${state.activeSet.groupLabel} → ${state.activeSet.itemLabel}`
+          : `逆方向：${state.activeSet.itemLabel} → ${state.activeSet.groupLabel}`;
+      }
+
+      els.questionPrompt.textContent = q.prompt;
+      els.questionTarget.textContent = q.target;
+
+      els.choicesGrid.innerHTML = "";
+      q.choices.forEach((choice, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "choice-btn";
+        btn.dataset.choice = choice;
+        btn.innerHTML = `
+          <span class="choice-num">${idx + 1}</span>
+          <span class="choice-text">${choice}</span>
+          <span class="choice-mark"></span>
+        `;
+        btn.addEventListener("click", () => handleAnswer(choice, btn));
+        els.choicesGrid.appendChild(btn);
+      });
+
+      els.feedbackBox.classList.add("hidden");
+      els.nextBtn.textContent = (state.currentIndex + 1 === total) ? "結果を見る" : "次の問題へ";
+    }
+
+    function handleAnswer(selectedChoice, clickedBtn) {
+      if (state.answered) return;
+      state.answered = true;
+
+      const q = state.questions[state.currentIndex];
+      const isCorrect = selectedChoice === q.correctAnswer;
+
+      if (isCorrect) {
+        state.score++;
+        els.scoreText.textContent = `正答 ${state.score}`;
+        // 問題集モードかつ自動削除がONなら、正解した問題を問題集から外す
+        if (state.isNotebookMode && els.autoRemoveToggle.checked && q.key) {
+          removeFromNotebook(q.key);
+        }
+      } else {
+        // 間違えた問題を自動で「間違えた問題集」に保存
+        const setId = q.setId || state.activeSet.id;
+        const setTitle = q.setTitle || state.activeSet.title;
+        addWrongToNotebook(q, setId, setTitle);
+      }
+
+      state.records.push({
+        question: q,
+        userAnswer: selectedChoice,
+        isCorrect
+      });
+
+      const buttons = els.choicesGrid.querySelectorAll(".choice-btn");
+      buttons.forEach(btn => {
+        btn.disabled = true;
+        const val = btn.dataset.choice;
+        const mark = btn.querySelector(".choice-mark");
+
+        if (val === q.correctAnswer) {
+          btn.classList.add("correct");
+          mark.textContent = "○";
+        } else if (btn === clickedBtn && !isCorrect) {
+          btn.classList.add("wrong");
+          mark.textContent = "×";
+        } else {
+          btn.classList.add("dimmed");
+        }
+      });
+
+      els.feedbackBox.className = "feedback-box " + (isCorrect ? "is-correct" : "is-wrong");
+      els.feedbackTitle.textContent = isCorrect ? "○ 正解" : "× 不正解";
+
+      if (q.direction === "reverse" && q.allCorrectGroups && q.allCorrectGroups.length > 1) {
+        els.feedbackDetail.innerHTML = `正解：<strong>${q.allCorrectGroups.join("／")}</strong>`;
+      } else {
+        els.feedbackDetail.innerHTML = `正解：<strong>${q.correctAnswer}</strong>`;
+      }
+
+      if (q.relatedItems.length > 0) {
+        els.feedbackRelated.classList.remove("hidden");
+        els.feedbackRelated.textContent = `関連項目（${q.groupName}）：${q.relatedItems.join("、")}`;
+      } else {
+        els.feedbackRelated.classList.add("hidden");
+      }
+
+      els.feedbackBox.classList.remove("hidden");
+    }
+
+    function goNext() {
+      if (!state.answered) return;
+      if (state.currentIndex + 1 < state.questions.length) {
+        state.currentIndex++;
+        renderQuestion();
+      } else {
+        els.progressFill.style.width = "100%";
+        renderResult();
+      }
+    }
+
+    function renderResult() {
+      const total = state.records.length;
+      const rate = total > 0 ? Math.round((state.score / total) * 100) : 0;
+      const wrongCount = state.records.filter(r => !r.isCorrect).length;
+
+      els.resultSetTitle.textContent = state.isNotebookMode ? "間違えた問題集" : state.activeSet.title;
+      els.resultRate.textContent = `${rate}%`;
+      els.resultScoreText.textContent = `${state.score} / ${total} 問正答`;
+
+      els.retryWrongBtn.classList.toggle("hidden", wrongCount === 0);
+
+      state.summaryFilter = "all";
+      els.filterTabs.querySelectorAll(".filter-tab").forEach(tab => {
+        tab.classList.toggle("active", tab.dataset.filter === "all");
+      });
+
+      renderSummaryList();
+      showScreen("result");
+    }
+
+    function renderSummaryList() {
+      const items = state.summaryFilter === "wrong"
+        ? state.records.filter(r => !r.isCorrect)
+        : state.records;
+
+      els.summaryList.innerHTML = "";
+
+      if (items.length === 0) {
+        const empty = document.createElement("div");
+        empty.style.cssText = "padding:16px; text-align:center; color:#64748b; font-size:0.9rem; border:1px solid #e2e8f0; border-radius:8px; background:#fff;";
+        empty.textContent = "誤答はありません。";
+        els.summaryList.appendChild(empty);
+        return;
+      }
+
+      items.forEach(rec => {
+        const q = rec.question;
+        const div = document.createElement("div");
+        div.className = "summary-item " + (rec.isCorrect ? "is-correct" : "is-wrong");
+
+        const wrongLine = rec.isCorrect
+          ? ""
+          : `<div class="summary-user-wrong">あなたの解答：${rec.userAnswer}</div>`;
+
+        const relatedLine = q.relatedItems.length > 0
+          ? `<div class="summary-related">関連項目（${q.groupName}）：${q.relatedItems.join("、")}</div>`
+          : "";
+
+        const displayAnswer = (q.direction === "reverse" && q.allCorrectGroups && q.allCorrectGroups.length > 1)
+          ? q.allCorrectGroups.join("／")
+          : q.correctAnswer;
+
+        div.innerHTML = `
+          <div class="summary-mark">${rec.isCorrect ? "○" : "×"}</div>
+          <div>
+            <div class="summary-q">${q.target}<span class="summary-meta">[${q.direction === "forward" ? "順方向" : "逆方向"}]</span></div>
+            <div class="summary-ans">正解：<strong>${displayAnswer}</strong></div>
+            ${wrongLine}
+            ${relatedLine}
+          </div>
+        `;
+        els.summaryList.appendChild(div);
+      });
+    }
+
+    // イベント登録
+    bindSegmentControl(els.directionControl, val => { state.direction = val; });
+    bindSegmentControl(els.countControl, val => { state.countMode = val; });
+
+    els.startBtn.addEventListener("click", () => startDrill());
+    els.nextBtn.addEventListener("click", goNext);
+
+    els.startNotebookBtn.addEventListener("click", startNotebookDrill);
+    els.startNotebookFromManageBtn.addEventListener("click", startNotebookDrill);
+
+    els.manageNotebookBtn.addEventListener("click", () => {
+      els.headerTitle.textContent = "双方向4択演習";
+      renderNotebookManage();
+      showScreen("notebook");
+    });
+
+    els.backFromNotebookBtn.addEventListener("click", () => {
+      els.headerTitle.textContent = "双方向4択演習";
+      updateNotebookCard();
+      showScreen("setup");
+    });
+
+    els.clearNotebookBtn.addEventListener("click", () => {
+      if (loadNotebook().length === 0) return;
+      saveNotebook([]);
+      renderNotebookManage();
+    });
+
+    els.abortBtn.addEventListener("click", () => {
+      els.headerTitle.textContent = "双方向4択演習";
+      updateNotebookCard();
+      showScreen("setup");
+    });
+
+    els.backToSetupBtn.addEventListener("click", () => {
+      els.headerTitle.textContent = "双方向4択演習";
+      updateNotebookCard();
+      showScreen("setup");
+    });
+
+    els.retryAllBtn.addEventListener("click", () => {
+      if (state.isNotebookMode) {
+        startNotebookDrill();
+      } else {
+        startDrill();
+      }
+    });
+
+    // 誤答のみ再演習
+    els.retryWrongBtn.addEventListener("click", () => {
+      const wrongQuestions = state.records
+        .filter(rec => !rec.isCorrect)
+        .map(rec => rec.question);
+      if (wrongQuestions.length === 0) return;
+      startDrill(wrongQuestions, state.isNotebookMode);
+    });
+
+    // 結果画面のフィルタタブ切り替え（すべて／誤答のみ）
+    els.filterTabs.querySelectorAll(".filter-tab").forEach(tab => {
+      tab.addEventListener("click", () => {
+        state.summaryFilter = tab.dataset.filter;
+        els.filterTabs.querySelectorAll(".filter-tab").forEach(t => {
+          t.classList.toggle("active", t === tab);
+        });
+        renderSummaryList();
+      });
+    });
+
+    // キーボード操作（[1]〜[4] 解答 ／ [Enter] 次へ）
+    document.addEventListener("keydown", e => {
+      if (els.drillScreen.classList.contains("hidden")) return;
+
+      if (!state.answered && ["1", "2", "3", "4"].includes(e.key)) {
+        const idx = parseInt(e.key, 10) - 1;
+        const buttons = els.choicesGrid.querySelectorAll(".choice-btn");
+        if (buttons[idx] && !buttons[idx].disabled) {
+          buttons[idx].click();
+        }
+      } else if (state.answered && e.key === "Enter") {
+        e.preventDefault();
+        goNext();
+      }
+    });
+
+    // 初期描画
+    renderSetList();
+    updateNotebookCard();
+  </script>
+</body>
+</html>
